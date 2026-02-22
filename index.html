@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARW Comment Generator</title>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Animated Background -->
+    <div class="background-anim"></div>
+
+    <!-- Loader -->
+    <div id="loader" class="loader-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar glass-panel" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fa-solid fa-robot"></i> ARW
+            </div>
+            <button class="close-sidebar" onclick="toggleSidebar()">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <ul>
+                <li>
+                    <a href="#" onclick="showSection('dashboard'); toggleSidebar();">
+                        <i class="fa-solid fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="showSection('bulk'); toggleSidebar();">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>Bulk Generator</span>
+                        <span class="lock-icon"><i class="fa-solid fa-lock"></i></span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="showSection('names'); toggleSidebar();">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Live Names</span>
+                    </a>
+                </li>
+                <li class="divider"></li>
+                <li>
+                    <a href="#" onclick="promptAdminLogin(); toggleSidebar();">
+                        <i class="fa-solid fa-cog"></i>
+                        <span>Admin Panel</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="theme-toggle">
+                <span>Dark Mode</span>
+                <label class="switch">
+                    <input type="checkbox" id="sidebar-theme-toggle" checked onchange="toggleTheme()">
+                    <span class="slider round"></span>
+                </label>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <!-- Top Header -->
+        <header class="top-header glass-panel">
+            <div class="header-left">
+                <button class="menu-btn" onclick="toggleSidebar()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="logo-mobile">
+                    <i class="fa-solid fa-robot"></i> ARW Generator
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="notification-bell" onclick="showNotifications()">
+                    <i class="fa-solid fa-bell"></i>
+                    <span id="notif-badge" class="badge">0</span>
+                </div>
+                <button id="theme-toggle" class="icon-btn"><i class="fa-solid fa-moon"></i></button>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <main class="container">
+
+            <!-- SECTION: Dashboard -->
+            <section id="dashboard" class="active-section">
+                <div class="glass-panel main-card">
+                    <h1>Generate Comment</h1>
+
+                    <div class="input-group">
+                        <label>Select Platform</label>
+                        <select id="app-select">
+                            <option value="" disabled selected>Loading Apps...</option>
+                        </select>
+                    </div>
+
+                    <button id="gen-btn" class="primary-btn" onclick="generateComment()">
+                        <i class="fa-solid fa-paper-plane"></i> Generate Comment
+                    </button>
+
+                    <!-- Timer Display -->
+                    <div id="timer-display" class="timer-box hidden">
+                        <p>Please wait <span id="countdown">60</span> seconds</p>
+                        <div class="progress-bar">
+                            <div id="progress-fill"></div>
+                        </div>
+                    </div>
+
+                    <!-- Result Area -->
+                    <div id="result-area" class="result-box hidden">
+                        <p id="generated-text">...</p>
+                        <button class="copy-btn" onclick="copyToClipboard()">
+                            <i class="fa-regular fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: Bulk Generator (PIN Protected) -->
+            <section id="bulk" class="hidden-section">
+                <div class="glass-panel main-card">
+                    <div class="section-header">
+                        <h2>🔐 Bulk Comment Generator</h2>
+                        <button id="bulk-lock-btn" class="lock-btn" onclick="openBulkPinModal()">
+                            <i class="fa-solid fa-lock"></i>
+                        </button>
+                    </div>
+
+                    <!-- Locked State -->
+                    <div id="bulk-locked-msg" class="locked-msg">
+                        <i class="fa-solid fa-lock fa-3x"></i>
+                        <p>🔒 Bulk Generator is locked</p>
+                        <button class="primary-btn" onclick="openBulkPinModal()">Unlock with PIN</button>
+                    </div>
+
+                    <!-- Unlocked Content -->
+                    <div id="bulk-content" class="hidden">
+                        <p class="sub-text">Generate multiple unique comments at once.</p>
+
+                        <div class="input-group">
+                            <label>Select App</label>
+                            <select id="bulk-app-select"></select>
+                        </div>
+                        <div class="input-group">
+                            <label>Number of Comments</label>
+                            <input type="number" id="bulk-count" min="1" max="50" value="5">
+                        </div>
+                        <button class="primary-btn" onclick="generateBulkComments()">Generate Bulk</button>
+
+                        <div id="bulk-results" class="bulk-list hidden"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: Live Names -->
+            <section id="names" class="hidden-section">
+                <div class="glass-panel main-card">
+                    <h2>Live Name List</h2>
+                    <div id="names-list" class="names-grid">
+                        <!-- Names injected via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: Admin Panel -->
+            <section id="admin" class="hidden-section">
+                <div class="glass-panel main-card admin-panel">
+                    <h2>Admin Panel</h2>
+                    <div class="tabs">
+                        <button class="tab-btn" onclick="switchAdminTab('add-app')">Add App</button>
+                        <button class="tab-btn" onclick="switchAdminTab('add-comment')">Add Comments</button>
+                        <button class="tab-btn" onclick="switchAdminTab('settings')">Settings</button>
+                    </div>
+
+                    <!-- Tab: Add App -->
+                    <div id="tab-add-app" class="admin-tab">
+                        <input type="text" id="new-app-name" placeholder="App Name (e.g. YouTube)">
+                        <button class="action-btn" onclick="addNewApp()">Add App</button>
+                    </div>
+
+                    <!-- Tab: Add Comment -->
+                    <div id="tab-add-comment" class="admin-tab hidden">
+                        <select id="admin-app-select"></select>
+                        <textarea id="new-comment-text" placeholder="Enter comment text..."></textarea>
+                        <button class="action-btn" onclick="addNewComment()">Add Comment</button>
+                    </div>
+
+                    <!-- Tab: Settings -->
+                    <div id="tab-settings" class="admin-tab hidden">
+                        <h3>Maintenance Mode</h3>
+                        <label class="switch">
+                            <input type="checkbox" id="maint-toggle" onchange="toggleMaintenance()">
+                            <span class="slider round"></span>
+                        </label>
+                        <hr>
+                        <button class="danger-btn" onclick="logoutAdmin()">Logout</button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <p>&copy; 2023 ARW Generator. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="#">Support</a>
+                <a href="#">Contact</a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Notification Modal -->
+    <div id="notif-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <span class="close" onclick="closeNotifications()">&times;</span>
+            <h3>Notifications</h3>
+            <ul id="notif-list"></ul>
+        </div>
+    </div>
+
+    <!-- Admin PIN Modal -->
+    <div id="pin-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <h3>Admin Access</h3>
+            <input type="password" id="admin-pin-input" placeholder="Enter PIN">
+            <button class="action-btn" onclick="verifyPin()">Login</button>
+            <p id="pin-error" class="error-msg hidden">Incorrect PIN</p>
+        </div>
+    </div>
+
+    <!-- Bulk Generator PIN Modal -->
+    <div id="bulk-pin-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <span class="close" onclick="closeBulkPinModal()">&times;</span>
+            <h3>🔒 Bulk Generator Access</h3>
+            <p>Enter PIN to unlock</p>
+            <input type="password" id="bulk-pin-input" placeholder="Enter PIN">
+            <button class="action-btn" onclick="verifyBulkPin()">Unlock</button>
+            <p id="bulk-pin-error" class="error-msg hidden">Incorrect PIN!</p>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module" src="app.js"></script>
+</body>
+
+</html>
